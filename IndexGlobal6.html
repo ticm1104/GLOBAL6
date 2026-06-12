@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đấu Trường Từ Vựng - Lớp 6</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --bg-color: #fcfbf7; --sidebar-bg: #ffffff; --card-bg: #ffffff; --primary: #355c9a; --primary-dark: #27497d;
+            --secondary: #f3b63f; --secondary-dark: #d99617; --teal: #27a79a; --success: #2f9e61; --danger: #d9534f;
+            --text-main: #223244; --text-dark: #223244; --text-muted: #677789; --line: #dbe4ef;
+            --shadow-sm: 0 8px 20px rgba(35, 50, 68, 0.06); --shadow-md: 0 16px 34px rgba(53, 92, 154, 0.12);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Nunito', sans-serif; background: var(--bg-color); color: var(--text-main); display: flex; height: 100vh; overflow: hidden; }
+        button, input, select { font: inherit; }
+        .panel-title, .greeting, .login-box h2, .section-heading, .question-text, .review-en, .en-word { font-family: 'Baloo 2', cursive; }
+
+        #loginOverlay { position: fixed; inset: 0; background: radial-gradient(circle at top right, rgba(243,182,63,.14), transparent 25%), radial-gradient(circle at bottom left, rgba(39,167,154,.12), transparent 28%), rgba(252,251,247,.96); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .login-box { background: var(--card-bg); padding: 36px; border-radius: 30px; text-align: center; color: var(--text-dark); max-width: 430px; width: 100%; border: 1px solid var(--line); box-shadow: var(--shadow-md); position: relative; overflow: hidden; animation: loginPop .7s ease, loginFloat 3.5s ease-in-out infinite; transform-origin: center; }
+        .login-box::before { content:''; position:absolute; width:180px; height:180px; border-radius:50%; background:rgba(243,182,63,.12); top:-70px; right:-60px; }
+        .login-box::after { content:''; position:absolute; width:140px; height:140px; border-radius:50%; background:rgba(39,167,154,.10); bottom:-50px; left:-50px; }
+        .login-inner { position: relative; z-index: 1; }
+        .login-badge { display:inline-flex; align-items:center; gap:8px; padding:8px 14px; border-radius:999px; background:#fff4d9; color:#8d620b; font-size:14px; font-weight:800; margin-bottom:14px; }
+        .login-avatar-wrap { width:132px; height:132px; margin:0 auto 18px; border-radius:50%; padding:8px; background:linear-gradient(145deg, var(--primary), #4b74b6); box-shadow: var(--shadow-md); }
+        .login-avatar { width:100%; height:100%; border-radius:50%; object-fit:cover; border:4px solid #fff; background:#fff; display:block; }
+        .login-box h2 { font-weight:800; color:var(--primary); margin-bottom:10px; font-size:34px; line-height:1; }
+        .login-note { color:var(--text-muted); margin-bottom:18px; font-size:16px; }
+        .login-input { width:100%; padding:16px 18px; font-size:18px; border:2px solid var(--line); border-radius:16px; margin-bottom:12px; outline:none; text-align:center; font-weight:800; color:var(--text-dark); background:#fff; }
+        .login-input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(53,92,154,.10); }
+        .login-btn { background:var(--secondary); color:#fff; border:none; padding:15px 24px; font-size:18px; font-weight:800; border-radius:16px; width:100%; box-shadow:0 5px 0 var(--secondary-dark); cursor:pointer; opacity:.95; }
+        .login-btn:hover { opacity: 1; transform: translateY(-2px); }
+        .login-btn:active { box-shadow:none; transform: translateY(2px); }
+        .login-tip { margin-top:12px; color:var(--text-muted); font-size:14px; font-weight:700; }
+        @keyframes loginPop { from { opacity: 0; transform: scale(.88) translateY(18px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+        @keyframes loginFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+        .sidebar { width:315px; background:var(--sidebar-bg); padding:20px; display:flex; flex-direction:column; gap:16px; border-right:1px solid var(--line); overflow-y:auto; }
+        .user-profile { background:linear-gradient(180deg, #fff 0%, #f4f8fe 100%); padding:22px 18px; border-radius:24px; text-align:center; border:1px solid var(--line); box-shadow:var(--shadow-sm); position:relative; overflow:hidden; }
+        .user-profile::after { content:''; position:absolute; width:90px; height:90px; border-radius:50%; background:rgba(243,182,63,.16); top:-20px; right:-15px; }
+        .user-avatar-sidebar { width:88px; height:88px; border-radius:50%; object-fit:cover; border:4px solid #fff; box-shadow:0 8px 16px rgba(53,92,154,.12); margin:0 auto 10px; background:#fff; display:block; position:relative; z-index:1; }
+        .greeting { font-weight:800; font-size:24px; color:var(--primary); line-height:1.05; position:relative; z-index:1; }
+        .profile-sub { color:var(--text-muted); font-size:13px; font-weight:800; margin-top:8px; line-height:1.55; position:relative; z-index:1; }
+        .badge-counter { display:inline-flex; align-items:center; justify-content:center; gap:8px; margin-top:10px; padding:8px 12px; border-radius:999px; background:#fff4d9; color:#8d620b; font-weight:800; position:relative; z-index:1; }
+        .sidebar-select { background:#fff; color:var(--text-dark); border:2px solid var(--line); padding:13px 14px; border-radius:14px; font-weight:800; outline:none; width:100%; cursor:pointer; box-shadow:var(--shadow-sm); }
+        .panel-title { font-size:14px; color:var(--text-muted); letter-spacing:.04em; }
+        .menu-btn { background:transparent; border:2px solid transparent; color:var(--text-muted); padding:14px 16px; border-radius:16px; font-size:16px; font-weight:800; cursor:pointer; display:flex; align-items:center; gap:14px; text-align:left; }
+        .menu-btn:hover { background:#f6f9fd; color:var(--primary); border-color:#e9eff7; }
+        .menu-btn.active { background:#eef4fc; border-color:#cddcf0; color:var(--primary); box-shadow:var(--shadow-sm); }
+        .sub-menu { display:none; flex-direction:column; gap:6px; margin-left:12px; border-left:2px solid #e7eef7; padding-left:12px; }
+        .sub-menu.show { display:flex; }
+        .sub-menu-item { padding:10px 12px; color:var(--text-muted); cursor:pointer; border-radius:12px; font-size:14px; font-weight:700; display:flex; align-items:center; gap:10px; }
+        .sub-menu-item:hover { background:#f8fafc; color:var(--primary); }
+        .sub-menu-item.active { background:#eef4fc; color:var(--primary); }
+
+        .main-content { flex:1; padding:28px; overflow-y:auto; position:relative; background:linear-gradient(180deg, #fcfbf7 0%, #f7f9fc 100%); }
+        .tab-content { display:none; }
+        .tab-content.active { display:block; }
+        #loadingOverlay { position:absolute; inset:0; background:rgba(252,251,247,.84); z-index:50; display:none; align-items:center; justify-content:center; font-size:24px; font-weight:800; color:var(--primary); }
+        .page-shell { background:rgba(255,255,255,.55); border:1px solid rgba(219,228,239,.7); border-radius:30px; padding:22px; }
+        .section-row { display:flex; align-items:center; justify-content:space-between; gap:18px; margin-bottom:14px; flex-wrap:wrap; }
+        .section-heading { color:var(--primary); font-size:34px; line-height:1; margin-bottom:0; }
+        .section-note.inline, .section-note { color:var(--text-muted); font-weight:700; }
+        .section-note.inline { margin-bottom:0; }
+        .section-note { margin-bottom:18px; }
+
+        .vocab-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:20px; }
+        .vocab-card { background:var(--card-bg); border-radius:22px; padding:16px; text-align:center; color:var(--text-dark); border:1px solid var(--line); box-shadow:var(--shadow-sm); transition:.2s; }
+        .vocab-card:hover { border-color:#bfd2ea; box-shadow:var(--shadow-md); transform:translateY(-4px); }
+        .vocab-img-container { width:100%; height:132px; background:#fff; border:1px solid #e8eef6; border-radius:18px; display:flex; align-items:center; justify-content:center; margin-bottom:12px; }
+        .vocab-img-container img { max-width:90%; max-height:90%; object-fit:contain; }
+        .en-word { font-size:26px; font-weight:800; color:var(--primary); line-height:1; }
+        .ipa { font-size:13px; color:#7b8997; font-style:italic; margin:4px 0; }
+        .vi-word { font-weight:800; font-size:15px; margin-bottom:12px; color:var(--text-dark); }
+        .audio-btn { background:#edf4fd; color:var(--primary); border:none; width:42px; height:42px; border-radius:50%; cursor:pointer; font-size:16px; }
+        .audio-btn:hover { background:var(--secondary); color:#fff; }
+
+        .quiz-modes { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:20px; background:#fff; padding:12px; border-radius:18px; border:1px solid var(--line); box-shadow:var(--shadow-sm); }
+        .mode-btn { padding:11px 15px; border:none; background:transparent; color:var(--text-muted); border-radius:12px; font-weight:800; cursor:pointer; }
+        .mode-btn.active { background:var(--primary); color:#fff; }
+        .quiz-board { background:var(--card-bg); border-radius:24px; padding:24px; color:var(--text-dark); border:1px solid var(--line); box-shadow:var(--shadow-sm); }
+        .stats-bar { display:flex; justify-content:space-between; gap:12px; margin-bottom:15px; font-weight:800; color:var(--text-dark); }
+        .stat-badge { padding:6px 12px; border-radius:999px; color:#fff; }
+        .progress-container { width:100%; height:12px; background:#edf2f7; border-radius:999px; margin-bottom:25px; overflow:hidden; }
+        .progress-fill { height:100%; background:linear-gradient(90deg, var(--teal), var(--secondary)); width:0%; transition:width .3s; }
+        .quiz-layout { display:grid; grid-template-columns:3fr 2fr; gap:24px; }
+        .quiz-left { display:flex; flex-direction:column; }
+        .question-text { font-size:30px; font-weight:800; margin-bottom:18px; color:var(--text-dark); text-align:center; line-height:1.1; }
+        .options-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; flex-grow:1; }
+        .option-btn { padding:15px; border:2px solid #e4ebf4; border-radius:16px; background:#fff; font-size:16px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--text-dark); min-height:64px; }
+        .option-btn:hover { border-color:var(--primary); background:#f8fbff; }
+        .option-btn.correct { background:#dcf6e7 !important; border-color:var(--success) !important; color:#0d6941 !important; }
+        .option-btn.wrong { background:#fde5e3 !important; border-color:var(--danger) !important; color:#a12c28 !important; }
+        .options-grid-square { display:grid; grid-template-columns:1fr 1fr; gap:15px; max-width:380px; margin:0 auto; }
+        .square-btn { aspect-ratio:1/1; padding:15px; display:flex; align-items:center; justify-content:center; border:2px solid #e4ebf4; border-radius:18px; background:#fff; cursor:pointer; }
+        .square-btn img { max-width:100%; max-height:100%; object-fit:contain; }
+        .square-btn:hover { border-color:var(--primary); box-shadow:0 6px 14px rgba(53,92,154,.12); }
+        .square-btn.correct { background:#dcf6e7; border-color:var(--success); }
+        .square-btn.wrong { background:#fde5e3; border-color:var(--danger); }
+
+        .memory-grid { display:grid; grid-template-columns:repeat(7, minmax(110px, 1fr)); gap:17px; margin-top:10px; max-width:1030px; margin-inline:auto; }
+        .memory-card { aspect-ratio:1/1; perspective:1000px; cursor:pointer; border:none; background:transparent; }
+        .memory-card-inner { position:relative; width:100%; height:100%; transition:transform .35s; transform-style:preserve-3d; }
+        .memory-card.flipped .memory-card-inner, .memory-card.matched .memory-card-inner, .memory-card.preview .memory-card-inner { transform:rotateY(180deg); }
+        .memory-face { position:absolute; inset:0; border-radius:18px; backface-visibility:hidden; display:flex; align-items:center; justify-content:center; text-align:center; padding:12px; border:2px solid var(--line); background:#fff; box-shadow:var(--shadow-sm); font-weight:800; }
+        .memory-front { background:linear-gradient(135deg, #eef4fc 0%, #fff8e7 100%); color:var(--primary); font-family:'Baloo 2', cursive; font-size:32px; }
+        .memory-back { transform:rotateY(180deg); flex-direction:column; color:var(--text-dark); gap:8px; }
+        .memory-back img { width:86px; height:86px; object-fit:contain; background:#fff; border-radius:12px; }
+        .memory-label { font-size:22px; color:var(--primary); line-height:1.1; font-family:'Baloo 2', cursive; }
+        .memory-card.matched .memory-face { border-color:#9ad5b4; box-shadow:0 10px 20px rgba(47,158,97,.12); }
+        .memory-preview-note { text-align:center; color:#8d620b; font-weight:800; margin-top:8px; }
+
+        .next-btn { background:var(--secondary); color:#fff; border:none; padding:15px; font-size:18px; font-weight:800; border-radius:16px; cursor:pointer; width:100%; margin-top:20px; box-shadow:0 5px 0 var(--secondary-dark); display:none; text-transform:uppercase; }
+        .next-btn:active { transform:translateY(4px); box-shadow:none; }
+        .quiz-right { background:linear-gradient(180deg, #f3fbfb 0%, #ffffff 100%); border:2px solid #d5efec; border-radius:22px; padding:24px; text-align:center; display:flex; flex-direction:column; justify-content:center; align-items:center; visibility:hidden; opacity:0; transition:.3s; }
+        .quiz-right.show { visibility:visible; opacity:1; }
+        .review-img { width:160px; height:160px; object-fit:contain; background:#fff; border-radius:18px; padding:15px; border:2px solid #dbe5f0; margin-bottom:18px; }
+        .review-en { font-size:38px; font-weight:800; color:var(--primary); line-height:1; }
+        .review-ipa { font-size:16px; color:#6f7f8d; font-style:italic; margin:6px 0; }
+        .review-vi { font-size:20px; font-weight:800; color:var(--text-dark); margin-bottom:18px; }
+        .typing-input { width:100%; padding:15px; font-size:20px; border:2px solid #dfe8f1; border-radius:16px; text-align:center; font-weight:800; color:var(--text-dark); }
+        .history-header { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+        .history-reset-btn { border:none; background:#fde5e3; color:#a12c28; padding:10px 14px; border-radius:12px; font-weight:800; cursor:pointer; }
+        .history-reset-btn:hover { background:#f9d2ce; }
+        .history-table { width:100%; border-collapse:collapse; margin-top:20px; border-radius:18px; overflow:hidden; box-shadow:0 0 0 1px #e6edf5; background:#fff; }
+        .history-table th { background:#f5f8fc; padding:15px; text-align:left; font-size:16px; color:var(--text-dark); border-bottom:2px solid #dce6f1; }
+        .history-table td { padding:15px; border-bottom:1px solid #ebf0f6; color:var(--text-dark); font-weight:700; }
+        .history-table tr:hover { background:#fbfdff; }
+        .status-badge { padding:5px 10px; border-radius:999px; font-size:13px; font-weight:800; }
+        .st-done { background:#dcf6e7; color:#0d6941; border:1px solid #7fd0a5; }
+        .st-prog { background:#fff2cf; color:#8d620b; border:1px solid #f0cf76; }
+        .welcome-box { text-align:center; padding:60px 20px; color:var(--text-muted); background:linear-gradient(180deg, #ffffff 0%, #f8fbfe 100%); border:1px solid var(--line); border-radius:24px; box-shadow:var(--shadow-sm); }
+        .welcome-box i { font-size:74px; margin-bottom:18px; color:var(--secondary); }
+        .welcome-box h2 { color:var(--primary); font-family:'Baloo 2', cursive; font-size:38px; line-height:1; margin-bottom:10px; }
+
+        @media (max-width: 900px) {
+            body { flex-direction:column; height:auto; overflow:auto; }
+            .sidebar { width:100%; border-right:none; border-bottom:1px solid var(--line); }
+            .main-content { padding:18px; }
+            .quiz-layout { grid-template-columns:1fr; }
+            .vocab-grid { grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); }
+            .memory-grid { grid-template-columns:repeat(4, 1fr); max-width:760px; }
+        }
+        @media (max-width: 640px) {
+            .login-box { padding:28px 20px; }
+            .section-heading, .welcome-box h2, .review-en, .greeting { font-size:30px; }
+            .question-text { font-size:24px; }
+            .options-grid { grid-template-columns:1fr; }
+            .memory-grid { grid-template-columns:repeat(2, 1fr); }            .stats-bar, .section-row, .history-header { flex-direction:column; align-items:flex-start; }
+        }
+    </style>
+</head>
+<body>
+<div id="loginOverlay">
+    <div class="login-box"><div class="login-inner">
+        <div class="login-badge"><i class="fa-solid fa-shield-halved"></i> Warrior Academy</div>
+        <div class="login-avatar-wrap"><img src="https://ik.imagekit.io/ticmed/avatar.png" alt="Avatar" class="login-avatar" onerror="this.src='https://via.placeholder.com/150/FFFFFF/355C9A?text=Avatar'"></div>
+        <h2>NHẬP VAI CHIẾN BINH</h2>
+        <p class="login-note">Nhập tài khoản để bắt đầu hoặc dùng <b>AAA</b> để test.</p>
+        <input type="text" id="playerName" class="login-input" placeholder="Username..." value="AAA" autocomplete="off">
+        <div style="position:relative;width:100%">
+          <input type="password" id="playerPass" class="login-input" placeholder="Password..." value="AAA" autocomplete="off" style="padding-right:48px;width:100%;box-sizing:border-box">
+          <button type="button" onclick="togglePass()" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:transparent;border:none;cursor:pointer;color:var(--text-muted);font-size:18px"><i id="passEyeIcon" class="fa-solid fa-eye"></i></button>
+        </div>
+        <button id="loginBtn" class="login-btn" type="button" onclick="login()">BẮT ĐẦU CHIẾN DỊCH (NHẤN ENTER)</button>
+    </div></div>
+</div>
+
+<div class="sidebar">
+    <div class="user-profile">
+        <img src="avatar.png" alt="Avatar" class="user-avatar-sidebar" onerror="this.src='https://via.placeholder.com/150/FFFFFF/355C9A?text=Avatar'">
+        <div class="greeting">CHÀO, <span id="displayPlayerName">...</span>!</div>
+        <div class="profile-sub">Tổng huy hiệu chiến đấu đã nhận</div>
+        <div class="badge-counter"><i class="fa-solid fa-medal"></i> <span id="badgeCount">0</span> huy hiệu</div>
+    </div>
+    <div class="panel-title">Chọn unit nhiệm vụ</div>
+    <select id="unitSelector" class="sidebar-select" onchange="loadUnit(this.value)">
+        <option value="unit1">Unit 1 My New School</option>
+        <option value="unit2">Unit 2 My house</option>
+		 <option value="unit3">Unit 3 My Friends</option>
+		  <option value="unit4">Unit 4 My neighbourhood</option>
+		   <option value="unit5">Unit 5 Natural Wonders of the world</option>
+		    <option value="unit6">Unit 6 Our Tet holiday</option>
+    </select>
+    <button class="menu-btn active" id="tabStudyBtn" onclick="switchTab('study')"><i class="fa-solid fa-book-open"></i> Kho Vũ Khí</button>
+    <div id="groupSubMenu" class="sub-menu show"></div>
+    <button class="menu-btn" id="tabQuizBtn" onclick="switchTab('quiz')"><i class="fa-solid fa-gamepad"></i> Đấu Trường</button>
+    <button class="menu-btn" id="tabHistoryBtn" onclick="switchTab('history')"><i class="fa-solid fa-clock-rotate-left"></i> Lịch Sử Học Của Tôi</button>
+</div>
+
+<div class="main-content">
+    <div id="loadingOverlay">Đang nạp dữ liệu Unit...</div>
+    <div class="page-shell">
+        <div id="study-tab" class="tab-content active">
+            <h2 class="section-heading">Kho Vũ Khí Từ Vựng</h2>
+            <p class="section-note">Xem từ, nghe phát âm và luyện theo từng nhóm nhiệm vụ.</p>
+            <div class="vocab-grid" id="vocabGrid"></div>
+        </div>
+
+        <div id="quiz-tab" class="tab-content">
+            <div class="section-row">
+                <h2 class="section-heading">Đấu Trường Nhiệm Vụ</h2>
+                <p class="section-note inline">Chọn chế độ để bắt đầu thử thách.</p>
+            </div>
+            <div class="quiz-modes">
+                <button class="mode-btn" onclick="startSession(0, this)">Nhìn hình đoán chữ</button>
+                <button class="mode-btn" onclick="startSession(1, this)">Thính giác nhạy bén</button>
+                <button class="mode-btn" onclick="startSession(2, this)">Dịch thuật siêu tốc</button>
+                <button class="mode-btn" onclick="startSession(3, this)">Tìm kiếm mục tiêu</button>
+                <button class="mode-btn" onclick="startSession(4, this)">Bàn phím ma thuật</button>
+                <button class="mode-btn" onclick="startSession(5, this)">Truy tìm mật thẻ</button>
+            </div>
+            <div class="quiz-board" id="quizBoard" style="display: none;">
+                <div class="stats-bar">
+                    <span>Câu: <span id="lblCurrentQ">1</span> / <span id="lblTotalQ">50</span></span>
+                    <div>
+                        <span class="stat-badge" style="background:var(--success)">Đúng: <span id="lblCorrect">0</span></span>
+                        <span class="stat-badge" style="background:var(--danger)">Sai: <span id="lblWrong">0</span></span>
+                    </div>
+                </div>
+                <div class="progress-container"><div class="progress-fill" id="progressBar"></div></div>
+                <div class="quiz-layout">
+                    <div class="quiz-left">
+                        <div id="quiz-area"></div>
+                        <button class="next-btn" id="btnNextAction" onclick="processNext()">Tiếp tục chiến đấu (Enter)</button>
+                    </div>
+                    <div class="quiz-right" id="reviewPanel">
+                        <img src="" id="reviewImg" class="review-img" alt="Review image">
+                        <div class="review-en" id="reviewEn">Word</div>
+                        <div class="review-ipa" id="reviewIpa">/ipa/</div>
+                        <div class="review-vi" id="reviewVi">Nghĩa tiếng Việt</div>
+                        <button class="audio-btn" style="width: 52px; height: 52px; font-size: 20px; margin-top: 10px;" onclick="playAudio(currentCorrectAnswer)"><i class="fa-solid fa-volume-high"></i></button>
+                    </div>
+                </div>
+            </div>
+            <div id="welcomeQuiz" class="welcome-box">
+                <i class="fa-solid fa-medal"></i>
+                <h2>CHỌN 1 CHẾ ĐỘ ĐỂ VÀO ĐẤU TRƯỜNG!</h2>
+                <p>Chiến binh sẽ nhận huy hiệu sau mỗi phiên luyện tập hoàn thành.</p>
+            </div>
+        </div>
+
+        <div id="history-tab" class="tab-content">
+            <div class="quiz-board">
+                <div class="history-header">
+                    <div>
+                        <h2 class="section-heading" style="margin-bottom: 12px;">Nhật Ký Chiến Đấu</h2>
+                        <p class="section-note" style="margin-bottom: 0;">Theo dõi tiến độ học tập, kết quả luyện tập của riêng bạn.</p>
+                    </div>
+                    <button class="history-reset-btn" onclick="resetHistory()"><i class="fa-solid fa-rotate-left"></i> Xóa lịch sử của tôi</button>
+                </div>
+                <div id="historyList"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- THAY THẾ LINK WEB APP CỦA BẠN VÀO ĐÂY ---
+    const AUTH_URL = "https://script.google.com/macros/s/AKfycbz-_dMp64brto-FkIsqpdcXAaUBPZo3lNwykSPDtt7_ISZP5LgsTJhw2F_AHFQeF69SKg/exec"; 
+    const HISTORY_URL = "https://script.google.com/macros/s/AKfycbz8KKZL8HIKET70aOnUItvfOrfNzRQ_j6oRaKTUfi6VqZsTwPfH2rGNN8vU2o7ytj2bSQ/exec"; // <-- Dán link file apps_script.gs lưu lịch sử vào đây
+    
+    const audioCorrect = new Audio("https://assets.mixkit.co/active_storage/sfx/2000/2000-preview.mp3");
+    const audioWrong = new Audio("https://assets.mixkit.co/active_storage/sfx/2955/2955-preview.mp3");
+    let currentGroupId = "all", currentVocabulary = [], currentSessionId = null;
+    let quizMode = 0, quizQueue = [], currentTargetWord = null, currentCorrectAnswer = "";
+    let totalTarget = 50, correctCount = 0, wrongCount = 0, attemptedQuestions = 0, canAnswer = true;
+    let memoryDeck = [], memoryFlipped = [], memoryMatched = 0, memoryBusy = false, memoryPreviewActive = false, memoryPreviewTimer = null, memoryPairCount = 7;
+
+    window.onload = function() {
+        const inputName = document.getElementById("playerName");
+        const inputPass = document.getElementById("playerPass");
+        inputName.focus();
+        
+        const enterToLogin = function(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                login();
+            }
+        };
+        inputName.addEventListener('keydown', enterToLogin);
+        inputPass.addEventListener('keydown', enterToLogin);
+        
+        updateBadgeCount();
+    };
+
+    function updateBadgeCount() {
+        const currentUserId = localStorage.getItem("vocabUserId") || localStorage.getItem("vocabGamerName");
+        const history = JSON.parse(localStorage.getItem("vocabHistory") || "[]");
+        
+        // Chỉ lấy lịch sử của user hiện tại
+        const userHistory = history.filter(item => item.userId === currentUserId);
+        const badges = userHistory.filter(item => String(item.status || '').includes('Hoàn thành')).length;
+        
+        document.getElementById('badgeCount').innerText = badges;
+    }
+
+    function login() {
+        const name = document.getElementById("playerName").value.trim();
+        const pass = document.getElementById("playerPass").value.trim();
+        const btn = document.getElementById("loginBtn");
+        
+        if (name === "" || pass === "") {
+            alert("Vui lòng nhập đầy đủ tài khoản và mật khẩu!");
+            return;
+        }
+
+        // 1. Kiểm tra tài khoản User Test
+        if (name === "AAA" && pass === "AAA") {
+            _finishLogin("Học Viên Test (AAA)", "AAA");
+            return;
+        }
+
+        // 2. Gửi request kiểm tra nếu không phải AAA
+        if (!AUTH_URL || AUTH_URL === "") {
+            alert("Chưa cấu hình AUTH_URL. Không thể đối chiếu tài khoản thật trên máy chủ!");
+            return;
+        }
+
+        btn.innerText = "ĐANG XÁC THỰC...";
+        btn.style.opacity = "0.7";
+        btn.disabled = true;
+
+        fetch(AUTH_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ username: name, password: pass })
+        })
+        .then(r => r.json())
+        .then(res => {
+            btn.innerText = "BẮT ĐẦU CHIẾN DỊCH (NHẤN ENTER)";
+            btn.style.opacity = "1";
+            btn.disabled = false;
+            
+            if (!res.ok) { 
+                alert(res.error || 'Sai username hoặc password!'); 
+                return; 
+            }
+            // Gọi hàm hoàn tất nếu Server trả về OK
+            _finishLogin(res.fullName || name, res.userId || name);
+        })
+        .catch(err => {
+            btn.innerText = "BẮT ĐẦU CHIẾN DỊCH (NHẤN ENTER)";
+            btn.style.opacity = "1";
+            btn.disabled = false;
+            
+            alert('Không kết nối được server xác thực.');
+            console.error(err);
+        });
+    }
+
+    function _finishLogin(displayName, userId) {
+        localStorage.setItem("vocabGamerName", displayName);
+        localStorage.setItem("vocabUserId", userId);
+        document.getElementById("loginOverlay").style.display = "none";
+        document.getElementById("displayPlayerName").innerText = displayName;
+        updateBadgeCount();
+        loadUnit(document.getElementById("unitSelector").value);
+    }
+
+    function sendHistoryToSheet(record) {
+        if (!HISTORY_URL || HISTORY_URL === "") return;
+
+        fetch(HISTORY_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(record)
+        })
+        .then(r => r.json())
+        .then(data => {
+            if(!data.ok) console.error("Lỗi từ server khi lưu lịch sử:", data.error);
+        })
+        .catch(err => console.error("Không thể kết nối đến server lưu lịch sử:", err));
+    }
+
+    function loadUnit(unitId) {
+        document.getElementById("loadingOverlay").style.display = "flex";
+        const oldScript = document.getElementById("dynamicUnitScript");
+        if (oldScript) oldScript.remove();
+        const script = document.createElement("script");
+        script.id = "dynamicUnitScript";
+        script.src = `https://ik.imagekit.io/ticmed/data/${unitId}.js`;
+        script.onerror = () => { document.getElementById("loadingOverlay").style.display = "none"; alert(`Không tìm thấy file data/${unitId}.js!`); };
+        document.body.appendChild(script);
+    }
+
+    function onUnitDataLoaded() { document.getElementById("loadingOverlay").style.display = "none"; renderSubMenu(); updateVocabularyData(); }
+    function getImgSrc(wordObj) { const extension = wordObj.ext ? wordObj.ext : "png"; return `https://ik.imagekit.io/ticmed/images/${window.unitData.id}/${wordObj.en}.${extension}`; }
+    function playAudio(text) {
+        const audioUrl = `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(text)}&type=2`;
+        new Audio(audioUrl).play().catch(() => { if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; window.speechSynthesis.speak(u); } });
+    }
+
+    function renderSubMenu() {
+        const subMenu = document.getElementById('groupSubMenu');
+        let html = `<div class="sub-menu-item active" onclick="changeGroup('all', this)"><i class="fa-solid fa-layer-group"></i> Toàn bộ kho vũ khí</div>`;
+        window.unitData.groups.forEach(g => { html += `<div class="sub-menu-item" onclick="changeGroup('${g.id}', this)"><i class="fa-solid fa-folder-open"></i> ${g.name}</div>`; });
+        subMenu.innerHTML = html;
+    }
+    function changeGroup(groupId, element) {
+        document.querySelectorAll('.sub-menu-item').forEach(el => el.classList.remove('active'));
+        element.classList.add('active'); currentGroupId = groupId; updateVocabularyData();
+    }
+    function updateVocabularyData() {
+        if (currentGroupId === "all") { currentVocabulary = []; window.unitData.groups.forEach(g => currentVocabulary = currentVocabulary.concat(g.words)); }
+        else { const group = window.unitData.groups.find(g => g.id === currentGroupId); currentVocabulary = group ? group.words : []; }
+        renderVocab(); document.getElementById("quizBoard").style.display = "none"; document.getElementById("welcomeQuiz").style.display = "block";
+    }
+    function switchTab(tab) {
+        document.querySelectorAll('.menu-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        const subMenu = document.getElementById('groupSubMenu');
+        if(tab === 'study') { document.getElementById('study-tab').classList.add('active'); document.getElementById('tabStudyBtn').classList.add('active'); subMenu.classList.add('show'); }
+        else if (tab === 'quiz') { document.getElementById('quiz-tab').classList.add('active'); document.getElementById('tabQuizBtn').classList.add('active'); subMenu.classList.remove('show'); }
+        else if (tab === 'history') { document.getElementById('history-tab').classList.add('active'); document.getElementById('tabHistoryBtn').classList.add('active'); subMenu.classList.remove('show'); renderHistory(); }
+    }
+    function renderVocab() {
+        document.getElementById('vocabGrid').innerHTML = currentVocabulary.map(word => `
+            <div class="vocab-card"><div class="vocab-img-container"><img src="${getImgSrc(word)}" alt="${word.en}" onerror="this.src='https://via.placeholder.com/150/FFFFFF/355C9A?text=No+Image'"></div><div class="en-word">${word.en}</div><div class="ipa">${word.ipa}</div><div class="vi-word">${word.vi}</div><button class="audio-btn" onclick="playAudio('${word.en}')"><i class="fa-solid fa-volume-high"></i></button></div>
+        `).join('');
+    }
+
+    function saveHistory(status) {
+        let history = JSON.parse(localStorage.getItem("vocabHistory") || "[]");
+        const modeNames = ["Nhìn đoán chữ", "Thính giác", "Dịch thuật", "Tìm mục tiêu", "Bàn phím", "Truy tìm mật thẻ"];
+        let recordIndex = history.findIndex(h => h.id === currentSessionId);
+        
+        // Lấy thông tin user đã lưu lúc đăng nhập
+        const gamerName = localStorage.getItem("vocabGamerName") || "Unknown";
+        const userId = localStorage.getItem("vocabUserId") || gamerName;
+
+        // Đóng gói data khớp với yêu cầu của apps_script.gs
+        const record = { 
+            userId: userId,
+            name: gamerName,
+            id: currentSessionId, 
+            date: new Date().toLocaleString('vi-VN'), 
+            unit: window.unitData ? window.unitData.title : "Unknown", 
+            mode: modeNames[quizMode], 
+            correct: correctCount, 
+            wrong: wrongCount, 
+            total: totalTarget, 
+            status: status 
+        };
+        
+        if (recordIndex > -1) history[recordIndex] = record; else history.unshift(record);
+        if(history.length > 200) history.pop(); // Tăng giới hạn lưu chung lên 200 bản ghi để chứa nhiều user
+        localStorage.setItem("vocabHistory", JSON.stringify(history));
+        updateBadgeCount();
+
+        // Chỉ gửi lên Sheet khi phiên học đã hoàn thành
+        if (status.includes("Hoàn thành")) {
+            sendHistoryToSheet(record);
+        }
+    }
+
+    function renderHistory() {
+        const currentUserId = localStorage.getItem("vocabUserId") || localStorage.getItem("vocabGamerName");
+        const history = JSON.parse(localStorage.getItem("vocabHistory") || "[]");
+        
+        // Lọc để chỉ lấy lịch sử của user hiện tại
+        const userHistory = history.filter(item => item.userId === currentUserId);
+        
+        const historyArea = document.getElementById('historyList');
+        if(userHistory.length === 0) { 
+            historyArea.innerHTML = "<p style='margin-top:18px; color:var(--text-muted); font-weight:700;'>Bạn chưa có lịch sử chiến đấu nào.</p>"; 
+            return; 
+        }
+        
+        let html = `<table class="history-table"><tr><th>Thời gian</th><th>Mục tiêu (Unit)</th><th>Chế độ</th><th>Tiến độ</th><th>Trạng thái</th></tr>`;
+        userHistory.forEach(item => {
+            let statusBadge = item.status.includes("Hoàn thành") ? `<span class="status-badge st-done">${item.status}</span>` : `<span class="status-badge st-prog">${item.status}</span>`;
+            html += `<tr><td>${item.date}</td><td>${item.unit}</td><td>${item.mode}</td><td><span style="color:var(--success)">${item.correct}</span> / <span style="color:var(--danger)">${item.wrong}</span> (Mục tiêu: ${item.total})</td><td>${statusBadge}</td></tr>`;
+        });
+        historyArea.innerHTML = html + `</table>`;
+    }
+
+    function resetHistory() {
+        if (!confirm('Bạn có chắc muốn xóa lịch sử học và huy hiệu CỦA RIÊNG BẠN trên máy này không?')) return;
+        
+        const currentUserId = localStorage.getItem("vocabUserId") || localStorage.getItem("vocabGamerName");
+        let history = JSON.parse(localStorage.getItem("vocabHistory") || "[]");
+        
+        // Lọc BỎ các record của user hiện tại (giữ lại của những người khác nếu dùng chung máy)
+        history = history.filter(item => item.userId !== currentUserId);
+        
+        localStorage.setItem('vocabHistory', JSON.stringify(history));
+        updateBadgeCount();
+        renderHistory();
+    }
+
+    function shuffle(array) { return array.sort(() => Math.random() - 0.5); }
+
+    function startSession(mode, btnElement) {
+        if(currentVocabulary.length === 0) return;
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+        btnElement.classList.add('active');
+        document.getElementById("welcomeQuiz").style.display = "none";
+        document.getElementById("quizBoard").style.display = "block";
+        document.getElementById("reviewPanel").classList.remove('show');
+
+        quizMode = mode; correctCount = 0; wrongCount = 0; attemptedQuestions = 0; currentSessionId = Date.now().toString(); quizQueue = [];
+        let tempPool = [...currentVocabulary]; shuffle(tempPool);
+
+        if (mode === 5) {
+            memoryPairCount = window.innerWidth > 1100 ? 7 : 7;
+            totalTarget = memoryPairCount;
+            const memoryWords = tempPool.slice(0, Math.min(memoryPairCount, tempPool.length));
+            if (memoryWords.length < memoryPairCount) {
+                alert(`Cần ít nhất ${memoryPairCount} từ để chơi chế độ này.`);
+                document.getElementById("quizBoard").style.display = "none";
+                document.getElementById("welcomeQuiz").style.display = "block";
+                return;
+            }
+            memoryDeck = [];
+            memoryWords.forEach((word, idx) => {
+                memoryDeck.push({ pairId: idx, type: 'word', word, matched: false });
+                memoryDeck.push({ pairId: idx, type: 'image', word, matched: false });
+            });
+            shuffle(memoryDeck);
+            memoryFlipped = []; memoryMatched = 0; memoryBusy = false; memoryPreviewActive = true;
+            clearTimeout(memoryPreviewTimer);
+            memoryPreviewTimer = setTimeout(() => { memoryPreviewActive = false; renderMemoryGame(); }, 15000);
+        } else {
+            totalTarget = 50;
+            for (let i = 0; i < totalTarget; i++) quizQueue.push(tempPool[i % tempPool.length]);
+            shuffle(quizQueue);
+        }
+        saveHistory("Đang học..."); updateStatsUI(); loadNextQuestionInQueue();
+    }
+
+    function updateStatsUI() {
+        document.getElementById("lblCurrentQ").innerText = attemptedQuestions + 1;
+        document.getElementById("lblTotalQ").innerText = quizMode === 5 ? totalTarget : totalTarget + wrongCount;
+        document.getElementById("lblCorrect").innerText = correctCount; document.getElementById("lblWrong").innerText = wrongCount;
+        const totalToAnswer = quizMode === 5 ? totalTarget : totalTarget + wrongCount;
+        document.getElementById("progressBar").style.width = totalToAnswer === 0 ? "0%" : `${(correctCount / totalToAnswer) * 100}%`;
+    }
+
+    function loadNextQuestionInQueue() {
+        document.getElementById("reviewPanel").classList.remove("show");
+        document.getElementById("btnNextAction").style.display = "none";
+        if (quizMode === 5) { renderMemoryGame(); return; }
+        if (quizQueue.length === 0) {
+            saveHistory("Hoàn thành 🏆");
+            document.getElementById("quiz-area").innerHTML = `<div style="text-align:center; padding: 20px;"><i class="fa-solid fa-trophy" style="font-size: 80px; color: var(--secondary); margin-bottom:20px;"></i><h2 style="color: var(--primary); font-size: 38px; font-family: 'Baloo 2', cursive; line-height:1;">NHIỆM VỤ HOÀN THÀNH!</h2><p style="font-size: 18px; margin-top: 10px; color:var(--text-muted); font-weight:700;">Đã hoàn thành ${correctCount} mục tiêu. Số lần trượt: ${wrongCount}</p></div>`;
+            return;
+        }
+        canAnswer = true; currentTargetWord = quizQueue.shift(); currentCorrectAnswer = currentTargetWord.en;
+        let allWords = []; window.unitData.groups.forEach(g => allWords = allWords.concat(g.words));
+        const distractors = shuffle(allWords.filter(v => v.en !== currentTargetWord.en)).slice(0, 3);
+        const options = shuffle([...distractors, currentTargetWord]); renderQuestionUI(options);
+    }
+
+    function renderQuestionUI(options) {
+        const quizArea = document.getElementById('quiz-area'); let html = '';
+        if (quizMode === 0) {
+            html = `<div style="text-align:center;"><p class="question-text">Nhìn hình và chọn mật mã đúng</p><img src="${getImgSrc(currentTargetWord)}" alt="${currentTargetWord.en}" style="height:140px; background:white; border-radius:16px; margin-bottom:20px; border:2px solid #e2e8f0; padding:10px;"></div><div class="options-grid">${options.map(opt => `<button class="option-btn" onclick="checkAnswer(this, '${opt.en}')">${opt.en}</button>`).join('')}</div>`;
+        } else if (quizMode === 1) {
+            html = `<div style="text-align:center;"><p class="question-text">Nghe âm thanh và xác định mục tiêu</p><button class="audio-btn" style="width:100px;height:100px;font-size:40px; margin-bottom:20px;" onclick="playAudio('${currentTargetWord.en}')"><i class="fa-solid fa-volume-high"></i></button></div><div class="options-grid">${options.map(opt => `<button class="option-btn" onclick="checkAnswer(this, '${opt.en}')">${opt.en}</button>`).join('')}</div>`; setTimeout(() => playAudio(currentTargetWord.en), 400);
+        } else if (quizMode === 2) {
+            html = `<div style="text-align:center;"><p class="question-text">Dịch dữ liệu sau sang tiếng Anh</p><h2 style="font-family: 'Baloo 2'; font-size:42px; color:var(--primary); margin-bottom:26px; line-height:1">${currentTargetWord.vi}</h2></div><div class="options-grid">${options.map(opt => `<button class="option-btn" onclick="checkAnswer(this, '${opt.en}')">${opt.en}</button>`).join('')}</div>`;
+        } else if (quizMode === 3) {
+            html = `<div style="text-align:center;"><p class="question-text">Tìm hình ảnh khớp với từ tiếng Anh: <strong style="color:var(--primary); font-size: 28px;">${currentTargetWord.en}</strong></p></div><div class="options-grid-square">${options.map(opt => `<button class="square-btn option-btn" onclick="checkAnswer(this, '${opt.en}')"><img src="${getImgSrc(opt)}" alt="${opt.en}"></button>`).join('')}</div>`;
+        } else if (quizMode === 4) {
+            html = `<div style="text-align:center;"><p class="question-text">Nghe và giải mã bằng cách gõ lại</p><button class="audio-btn" style="width:80px;height:80px;font-size:30px; margin-bottom:20px" onclick="playAudio('${currentTargetWord.en}')"><i class="fa-solid fa-volume-high"></i></button><br><input type="text" id="typingInput" class="typing-input" placeholder="Gõ tiếng Anh..." autocomplete="off"><button class="login-btn" style="margin-top:15px; background:var(--primary); box-shadow:0 5px 0 var(--primary-dark); cursor:pointer;" onclick="checkTypingAnswer()">KIỂM TRA ĐÁP ÁN</button></div>`;
+            setTimeout(() => { playAudio(currentTargetWord.en); const inputEl = document.getElementById('typingInput'); if(inputEl) { inputEl.focus(); inputEl.addEventListener('keypress', e => { if (e.key === 'Enter') checkTypingAnswer(); }); } }, 400);
+        }
+        quizArea.innerHTML = html;
+    }
+
+    function renderMemoryGame() {
+        document.getElementById("reviewPanel").classList.remove("show"); document.getElementById("btnNextAction").style.display = "none";
+        const quizArea = document.getElementById('quiz-area');
+        quizArea.innerHTML = `<div style="text-align:center; margin-bottom:16px;"><p class="question-text">Truy tìm mật thẻ</p><p style="color:var(--text-muted); font-weight:700;">14 ô gồm ${memoryPairCount} cặp từ và hình, sắp thành 2 hàng ngang. 15 giây đầu hiển thị toàn bộ, sau đó úp lại để bắt đầu truy tìm.</p></div><div class="memory-grid">${memoryDeck.map((item, index) => `<button class="memory-card ${item.matched ? 'matched' : ''} ${memoryFlipped.includes(index) ? 'flipped' : ''} ${memoryPreviewActive ? 'preview' : ''}" data-index="${index}" onclick="flipMemoryCard(${index})"><div class="memory-card-inner"><div class="memory-face memory-front">?</div><div class="memory-face memory-back">${item.type === 'image' ? `<img src="${getImgSrc(item.word)}" alt="${item.word.en}">` : `<div class="memory-label">${item.word.en}</div>`}</div></div></button>`).join('')}</div>${memoryPreviewActive ? `<div class="memory-preview-note">Ghi nhớ trong 15 giây trước khi các thẻ lật lại.</div>` : ``}`;
+        if (memoryMatched === totalTarget) quizArea.innerHTML += `<div style="text-align:center; margin-top:22px;"><button class="next-btn" style="display:block; background:var(--success); box-shadow:none; cursor:default;">Đã tìm đủ ${memoryPairCount} cặp!</button></div>`;
+    }
+
+    function flipMemoryCard(index) {
+        if (memoryBusy || memoryPreviewActive) return;
+        const item = memoryDeck[index]; if (!item || item.matched || memoryFlipped.includes(index)) return;
+        memoryFlipped.push(index); renderMemoryGame(); if (memoryFlipped.length < 2) return;
+        memoryBusy = true;
+        const [firstIndex, secondIndex] = memoryFlipped; const first = memoryDeck[firstIndex]; const second = memoryDeck[secondIndex];
+        const isPair = first.pairId === second.pairId && first.type !== second.type;
+        setTimeout(() => {
+            attemptedQuestions++;
+            if (isPair) { first.matched = true; second.matched = true; memoryMatched++; correctCount = memoryMatched; audioCorrect.play(); if (memoryMatched === totalTarget) saveHistory("Hoàn thành 🏆"); else saveHistory("Đang học..."); }
+            else { wrongCount++; audioWrong.play(); saveHistory("Đang học..."); }
+            memoryFlipped = []; memoryBusy = false; updateStatsUI(); renderMemoryGame();
+        }, 700);
+    }
+
+    function handleResult(isCorrect, selectedBtnElement) {
+        attemptedQuestions++;
+        if (isCorrect) { correctCount++; audioCorrect.play(); if(selectedBtnElement) selectedBtnElement.classList.add('correct'); }
+        else {
+            wrongCount++; audioWrong.play(); if(selectedBtnElement) selectedBtnElement.classList.add('wrong'); quizQueue.push(currentTargetWord);
+            document.querySelectorAll('.option-btn').forEach(b => { if (b.innerText === currentCorrectAnswer || b.innerHTML.includes(getImgSrc(currentTargetWord))) b.classList.add('correct'); });
+        }
+        saveHistory("Đang học..."); updateStatsUI();
+        document.getElementById("reviewImg").src = getImgSrc(currentTargetWord); document.getElementById("reviewEn").innerText = currentTargetWord.en; document.getElementById("reviewIpa").innerText = currentTargetWord.ipa; document.getElementById("reviewVi").innerText = currentTargetWord.vi;
+        document.getElementById("reviewPanel").classList.add("show"); const btnNext = document.getElementById("btnNextAction"); btnNext.style.display = "block"; btnNext.focus();
+    }
+    function checkAnswer(btn, selected) { if (!canAnswer) return; canAnswer = false; handleResult(selected === currentCorrectAnswer, btn); }
+    function checkTypingAnswer() {
+        if (!canAnswer) return; canAnswer = false; const inputEl = document.getElementById('typingInput');
+        if (inputEl.value.trim().toLowerCase() === currentCorrectAnswer.toLowerCase()) { inputEl.style.borderColor = "var(--success)"; inputEl.style.background = "#dcf6e7"; handleResult(true, null); }
+        else { inputEl.style.borderColor = "var(--danger)"; inputEl.style.background = "#fde5e3"; handleResult(false, null); }
+    }
+    function processNext() { loadNextQuestionInQueue(); }
+
+    window.addEventListener('keydown', function(e) {
+        const btnNext = document.getElementById('btnNextAction'); const loginVisible = document.getElementById('loginOverlay').style.display !== 'none'; if (loginVisible) return;
+        if ((e.key === 'Enter' || e.key === ' ') && btnNext.style.display === 'block') { e.preventDefault(); btnNext.click(); }
+    });
+
+    function togglePass() {
+        const inp = document.getElementById('playerPass');
+        const icon = document.getElementById('passEyeIcon');
+        if (inp.type === 'password') { inp.type = 'text'; icon.className = 'fa-solid fa-eye-slash'; }
+        else { inp.type = 'password'; icon.className = 'fa-solid fa-eye'; }
+    }
+
+</script>
+</body>
+</html>
